@@ -1,0 +1,353 @@
+import java.time.LocalDate; 
+import java.util.*; 
+class Medicine { 
+    private int medicineId; 
+    private String name; 
+    private String type; 
+    private double price; 
+    private int stock; 
+    private LocalDate expiryDate; 
+    public Medicine(int id, String name, String type, double 
+price, int stock, LocalDate expiryDate) { 
+        this.medicineId = id; 
+        this.name = name; 
+        this.type = type; 
+        this.price = price; 
+        this.stock = stock; 
+        this.expiryDate = expiryDate; 
+    } 
+    public int getMedicineId() { return medicineId; } 
+    public String getName() { return name; } 
+    public String getType() { return type; } 
+    public double getPrice() { return price; } 
+    public int getStock() { return stock; } 
+    public LocalDate getExpiryDate() { return expiryDate; } 
+ 
+    public boolean isExpired() { 
+        return expiryDate.isBefore(LocalDate.now()); 
+    } 
+    public void reduceStock(int qty) { 
+        if (qty <= stock) stock -= qty; 
+    } 
+    @Override 
+    public String toString() { 
+        return String.format("%d - %s (%s) | Price: %.2f | Stock: 
+%d | Exp: %s%s", 
+                medicineId, name, type, price, stock, expiryDate, 
+                isExpired() ? " [EXPIRED!]" : ""); 
+    } 
+} 
+class Customer { 
+    private int customerId; 
+    private String name; 
+    private int age; 
+    private String contact; 
+ 
+    public Customer(int id, String name, int age, String contact) 
+{ 
+        this.customerId = id; 
+        this.name = name; 
+        this.age = age; 
+        this.contact = contact; 
+    } 
+    public int getCustomerId() { return customerId; } 
+    public String getName() { return name; } 
+    @Override 
+    public String toString() { 
+        return customerId + " - " + name + " (" + contact + ")"; 
+    } 
+} 
+class PrescriptionItem { 
+    private Medicine medicine; 
+    private String dosage; 
+    private int quantity; 
+    public PrescriptionItem(Medicine med, String dosage, int 
+qty) { 
+        this.medicine = med; 
+        this.dosage = dosage; 
+        this.quantity = qty; 
+    } 
+    public Medicine getMedicine() { return medicine; } 
+    public int getQuantity() { return quantity; } 
+    public String getDosage() { return dosage; } 
+}- 
+class Prescription { 
+    private int prescriptionId; 
+    private Customer customer; 
+    private String doctorName; 
+    private LocalDate dateIssued; 
+    private List<PrescriptionItem> items = new ArrayList<>(); 
+    public Prescription(int id, Customer cust, String 
+doctorName, LocalDate dateIssued) { 
+        this.prescriptionId = id; 
+        this.customer = cust; 
+        this.doctorName = doctorName; 
+        this.dateIssued = dateIssued; 
+    } 
+    public void addItem(PrescriptionItem item) { 
+        items.add(item); 
+    } 
+    public boolean isValid() { 
+        return 
+dateIssued.plusMonths(6).isAfter(LocalDate.now()); 
+    } 
+    public List<PrescriptionItem> getItems() { 
+        return items; 
+    } 
+    public Customer getCustomer() { 
+        return customer; 
+    } 
+    public int getPrescriptionId() { return prescriptionId; } 
+} 
+class Pharmacist { 
+    private int pharmacistId; 
+    private String name; 
+    private String licenseNumber; 
+ 
+    public Pharmacist(int id, String name, String license) { 
+        this.pharmacistId = id; 
+        this.name = name; 
+        this.licenseNumber = license; 
+    } 
+ 
+    public String getName() { return name; } 
+} 
+class SaleDetail { 
+    private Medicine medicine; 
+    private int quantity; 
+    private double price; 
+    private boolean requiresPrescription; 
+    private PrescriptionItem prescriptionItem; 
+    public SaleDetail(Medicine med, int qty, double price, 
+boolean requiresPrescription, PrescriptionItem presItem) { 
+        this.medicine = med; 
+        this.quantity = qty; 
+        this.price = price; 
+        this.requiresPrescription = requiresPrescription; 
+        this.prescriptionItem = presItem; 
+    } 
+    public double getSubtotal() { 
+        return price * quantity; 
+    } 
+    @Override 
+    public String toString() { 
+        return String.format("%s x%d = %.2f %s", 
+                medicine.getName(), quantity, getSubtotal(), 
+                (requiresPrescription ? "[Prescription]" : "")); 
+    } 
+} 
+class Sale { 
+    private int saleId; 
+    private Customer customer; 
+    private Pharmacist pharmacist; 
+    private LocalDate date; 
+    private List<SaleDetail> details = new ArrayList<>(); 
+ 
+    public Sale(int id, Customer cust, Pharmacist pharm) { 
+        this.saleId = id; 
+        this.customer = cust; 
+        this.pharmacist = pharm; 
+        this.date = LocalDate.now(); 
+    } 
+ 
+    public void addDetail(SaleDetail detail) { 
+        details.add(detail); 
+    } 
+    public double getTotal() { 
+        return 
+details.stream().mapToDouble(SaleDetail::getSubtotal).sum(); 
+    }  
+    public void generateBill() { 
+        System.out.println("\n=== SALE BILL ==="); 
+        System.out.println("Customer: " + customer.getName()); 
+        System.out.println("Pharmacist: " + 
+pharmacist.getName()); 
+        System.out.println("Date: " + date); 
+        System.out.println("-------------------------"); 
+        for (SaleDetail d : details) { 
+            System.out.println(d); 
+        } 
+        System.out.println("-------------------------"); 
+        System.out.printf("TOTAL: %.2f\n", getTotal()) 
+    } 
+} 
+public class PharmacyApp { 
+    private static Scanner sc = new Scanner(System.in); 
+    private static List<Medicine> medicines = new 
+ArrayList<>(); 
+    private static List<Customer> customers = new 
+ArrayList<>(); 
+    private static List<Prescription> prescriptions = new 
+ArrayList<>(); 
+    private static Pharmacist pharmacist = new Pharmacist(1, 
+"Dr. Smith", "LIC123"); 
+    public static void main(String[] args) { 
+        while (true) { 
+            System.out.println("\n--- Pharmacy Management ---"); 
+            System.out.println("1. Add Medicine"); 
+            System.out.println("2. Add Customer"); 
+            System.out.println("3. Add Prescription"); 
+            System.out.println("4. Make Sale"); 
+            System.out.println("5. Display Medicines"); 
+            System.out.println("6. Exit"); 
+            System.out.print("Enter choice: "); 
+            int ch = sc.nextInt(); sc.nextLine(); 
+            switch (ch) { 
+                case 1 -> addMedicine(); 
+                case 2 -> addCustomer(); 
+                case 3 -> addPrescription(); 
+                case 4 -> makeSale(); 
+                case 5 -> displayMedicines(); 
+                case 6 -> System.exit(0); 
+                default -> System.out.println("Invalid choice!"); 
+            } 
+        } 
+    } 
+    private static void addMedicine() { 
+        System.out.print("Enter Medicine ID: "); 
+        int id = sc.nextInt(); sc.nextLine(); 
+        System.out.print("Name: "); 
+        String name = sc.nextLine(); 
+        System.out.print("Type (Prescription/OTC): "); 
+        String type = sc.nextLine(); 
+        System.out.print("Price: "); 
+        double price = sc.nextDouble(); 
+        System.out.print("Stock: "); 
+        int stock = sc.nextInt(); 
+        sc.nextLine(); 
+        System.out.print("Expiry Date (yyyy-mm-dd): "); 
+        LocalDate exp = LocalDate.parse(sc.nextLine()); 
+        medicines.add(new Medicine(id, name, type, price, 
+stock, exp)); 
+        System.out.println("Medicine added successfully!"); 
+    } 
+    private static void addCustomer() { 
+        System.out.print("Enter Customer ID: "); 
+        int id = sc.nextInt(); sc.nextLine(); 
+        System.out.print("Name: "); 
+        String name = sc.nextLine(); 
+        System.out.print("Age: "); 
+        int age = sc.nextInt(); sc.nextLine(); 
+        System.out.print("Contact: "); 
+        String contact = sc.nextLine(); 
+        customers.add(new Customer(id, name, age, contact)); 
+        System.out.println("Customer added successfully!"); 
+    } 
+    private static void addPrescription() { 
+        System.out.print("Enter Prescription ID: "); 
+        int id = sc.nextInt(); sc.nextLine(); 
+        System.out.print("Enter Customer ID: "); 
+        int custId = sc.nextInt(); sc.nextLine(); 
+        Customer cust = findCustomer(custId); 
+        if (cust == null) { 
+            System.out.println("Customer not found!"); 
+            return; 
+        } 
+        System.out.print("Doctor Name: "); 
+        String doc = sc.nextLine(); 
+        Prescription p = new Prescription(id, cust, doc, 
+LocalDate.now()); 
+        while (true) { 
+            System.out.print("Add Medicine ID (0 to stop): "); 
+            int mid = sc.nextInt(); 
+            if (mid == 0) break; 
+            Medicine med = findMedicine(mid); 
+            if (med == null) { 
+                System.out.println("Medicine not found!"); 
+                continue; 
+            } 
+            sc.nextLine(); 
+            System.out.print("Dosage: "); 
+            String dosage = sc.nextLine(); 
+            System.out.print("Quantity: "); 
+            int qty = sc.nextInt(); 
+            p.addItem(new PrescriptionItem(med, dosage, qty)); 
+        } 
+        prescriptions.add(p); 
+        System.out.println("Prescription added!"); 
+    } 
+    private static void makeSale() { 
+        System.out.print("Enter Customer ID: "); 
+        int cid = sc.nextInt(); 
+        Customer cust = findCustomer(cid); 
+        if (cust == null) { 
+            System.out.println("Customer not found!"); 
+            return; 
+        } 
+        Sale sale = new Sale(new Random().nextInt(1000), cust, 
+pharmacist); 
+        while (true) { 
+            System.out.print("Enter Medicine ID (0 to stop): "); 
+            int mid = sc.nextInt(); 
+            if (mid == 0) break; 
+            Medicine med = findMedicine(mid); 
+            if (med == null) { 
+                System.out.println("Medicine not found!"); 
+                continue; 
+            } 
+            if (med.isExpired()) { 
+                System.out.println("⚠ Cannot sell expired 
+medicine!"); 
+                continue; 
+            } 
+            System.out.print("Quantity: "); 
+            int qty = sc.nextInt(); 
+            if (qty > med.getStock()) { 
+                System.out.println("Insufficient stock!"); 
+                continue; 
+            } 
+            boolean needsRx = 
+med.getType().equalsIgnoreCase("Prescription"); 
+            PrescriptionItem presItem = null; 
+            if (needsRx) { 
+                System.out.print("Enter Prescription ID: "); 
+                int pid = sc.nextInt(); 
+                Prescription p = findPrescription(pid); 
+                if (p == null || !p.isValid()) { 
+                    System.out.println("Invalid or expired 
+prescription!"); 
+                    continue; 
+                } 
+                boolean hasMed = p.getItems().stream() 
+                                    .anyMatch(i -> 
+i.getMedicine().getMedicineId() == med.getMedicineId()); 
+                if (!hasMed) { 
+                    System.out.println("This medicine not in 
+prescription!"); 
+                    continue; 
+                } 
+                presItem = p.getItems() 
+                                .stream() 
+                                .filter(i -> 
+i.getMedicine().getMedicineId() == med.getMedicineId()) 
+                                .findFirst() 
+                                .orElse(null); 
+            } 
+            med.reduceStock(qty); 
+            sale.addDetail(new SaleDetail(med, qty, 
+med.getPrice(), needsRx, presItem)); 
+        } 
+        sale.generateBill(); 
+    } 
+    private static void displayMedicines() { 
+        System.out.println("\n--- Medicines List ---"); 
+        for (Medicine m : medicines) { 
+            System.out.println(m); 
+        } 
+    } 
+    private static Medicine findMedicine(int id)  
+        return medicines.stream().filter(m -> m.getMedicineId() 
+== id).findFirst().orElse(null); 
+    } 
+    private static Customer findCustomer(int id) { 
+        return customers.stream().filter(c -> c.getCustomerId() 
+== id).findFirst().orElse(null); 
+    } 
+    private static Prescription findPrescription(int id) { 
+        return prescriptions.stream() 
+                .filter(p -> p.getPrescriptionId() == id && 
+p.isValid()) 
+                .findFirst() 
+                .orElse(null); 
+    } 
+}
